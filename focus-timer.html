@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Focus Timer</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #edf2ee; color: #193d31; font-family: system-ui, sans-serif; }
+    main { width: min(100%, 480px); padding: clamp(24px, 6vw, 48px); background: #fff; border: 1px solid #d8e4dc; border-radius: 24px; box-shadow: 0 18px 60px #173b2d1a; }
+    .eyebrow { color: #477560; font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { font-size: clamp(2rem, 7vw, 3rem); margin: 8px 0; letter-spacing: -.04em; }
+    p { color: #506b5d; line-height: 1.5; }
+    label { display: block; font-weight: 650; margin-top: 28px; }
+    input { width: 100%; font: inherit; padding: 12px; margin-top: 8px; border: 1px solid #9eb7a6; border-radius: 10px; }
+    output { display: block; text-align: center; font-size: clamp(3.5rem, 14vw, 5.5rem); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.05em; margin: 24px 0; }
+    .actions { display: flex; gap: 10px; }
+    button { flex: 1; padding: 14px; border-radius: 10px; border: 1px solid #174d3b; font: inherit; font-weight: 700; cursor: pointer; }
+    #start { background: #174d3b; color: white; }
+    #reset { background: white; color: #174d3b; }
+    :focus-visible { outline: 3px solid #d28d26; outline-offset: 3px; }
+    #status { min-height: 1.5em; }
+    footer { border-top: 1px solid #e2ebe5; margin-top: 28px; padding-top: 16px; color: #657a6e; font-size: .82rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="eyebrow">A little space to focus</div>
+    <h1>Focus Timer</h1>
+    <p>Set a duration, start a session and make room for one thing at a time.</p>
+    <label for="minutes">Session length in minutes</label>
+    <input id="minutes" type="number" min="1" max="120" step="1" value="25" required aria-describedby="hint">
+    <p id="hint">Choose a whole number from 1 to 120.</p>
+    <output id="clock" role="timer" aria-label="Time remaining">25:00</output>
+    <div class="actions">
+      <button id="start" type="button">Start</button>
+      <button id="reset" type="button">Reset</button>
+    </div>
+    <p id="status" role="status">Ready when you are.</p>
+    <footer>Browser-only practice project · Created with AI assistance</footer>
+  </main>
+  <script>
+    const minutes = document.querySelector('#minutes');
+    const clock = document.querySelector('#clock');
+    const start = document.querySelector('#start');
+    const reset = document.querySelector('#reset');
+    const status = document.querySelector('#status');
+    let seconds = 25 * 60;
+    let deadline = 0;
+    let timer = null;
+
+    function render() {
+      const value = Math.ceil(seconds);
+      const mins = String(Math.floor(value / 60)).padStart(2, '0');
+      const secs = String(value % 60).padStart(2, '0');
+      clock.textContent = mins + ':' + secs;
+    }
+
+    function tick() {
+      seconds = Math.max(0, (deadline - Date.now()) / 1000);
+      render();
+      if (seconds === 0) {
+        clearInterval(timer);
+        timer = null;
+        minutes.disabled = false;
+        start.textContent = 'Start';
+        status.textContent = 'Session complete. Take a break.';
+      }
+    }
+
+    start.addEventListener('click', () => {
+      if (timer !== null) {
+        tick();
+        if (timer !== null) {
+          clearInterval(timer);
+          timer = null;
+          minutes.disabled = false;
+          start.textContent = 'Resume';
+          status.textContent = 'Session paused.';
+        }
+        return;
+      }
+      if (!minutes.reportValidity()) return;
+      if (seconds <= 0) seconds = Number(minutes.value) * 60;
+      minutes.disabled = true;
+      deadline = Date.now() + seconds * 1000;
+      start.textContent = 'Pause';
+      status.textContent = 'Focus session in progress.';
+      timer = setInterval(tick, 250);
+      tick();
+    });
+
+    reset.addEventListener('click', () => {
+      clearInterval(timer);
+      timer = null;
+      minutes.disabled = false;
+      if (!minutes.checkValidity()) minutes.value = 25;
+      seconds = Number(minutes.value) * 60;
+      render();
+      start.textContent = 'Start';
+      status.textContent = 'Ready when you are.';
+    });
+
+    minutes.addEventListener('input', () => {
+      if (minutes.checkValidity()) {
+        seconds = Number(minutes.value) * 60;
+        render();
+        start.textContent = 'Start';
+        status.textContent = 'Ready when you are.';
+      } else {
+        status.textContent = 'Enter a whole number from 1 to 120.';
+      }
+    });
+  </script>
+</body>
+</html>
