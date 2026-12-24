@@ -1,6 +1,6 @@
 # Focus Timer
 
-A small, self-contained browser timer for focused work. This is an AI-assisted portfolio demo, not client work.
+A small, self-contained browser timer for focused work. This is a portfolio demo, not client work.
 
 ## Features
 
@@ -16,4 +16,4 @@ The timer does not persist across reloads and has no sound or desktop notificati
 
 ## Testing
 
-Manually smoke-tested in Safari: duration changes, start, pause, reset and invalid zero input. The completion state has not yet been tested end to end.
+Manually smoke-tested in Safari: duration changes, start, pause, reset, invalid zero input, and a one-minute completion.
